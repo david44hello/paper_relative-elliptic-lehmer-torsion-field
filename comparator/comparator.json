@@ -1,0 +1,34 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "RelEllLehmer",
+  "definition_names": [],
+  "theorem_names": [
+    "RelEllLehmer.thmB_of_inputs",
+    "RelEllLehmer.thmA_of_thmB",
+    "RelEllLehmer.thmA_of_inputs",
+    "RelEllLehmer.sec1_1_sharpness",
+    "RelEllLehmer.eq1_second_inequality",
+    "RelEllLehmer.sec3_1_traceless_span",
+    "RelEllLehmer.sec4_2_normalization",
+    "RelEllLehmer.lemma4_1_extension",
+    "RelEllLehmer.eq3_multiplicative",
+    "RelEllLehmer.eq3_iterate",
+    "RelEllLehmer.sec5_1_small_orbit",
+    "RelEllLehmer.eq6_capped_contact",
+    "RelEllLehmer.eq7_average",
+    "RelEllLehmer.eq8_multiplicative",
+    "RelEllLehmer.sec6_1_constant_run",
+    "RelEllLehmer.sec6_2_level_contact",
+    "RelEllLehmer.eq10_identity",
+    "RelEllLehmer.eq10_average",
+    "RelEllLehmer.sec7_3_orbit_divides",
+    "RelEllLehmer.sec7_3_division_fields",
+    "RelEllLehmer.sec7_3_isogeny"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

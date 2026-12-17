@@ -1,0 +1,493 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+
+\hypersetup{
+  pdftitle={David's Relative Lehmer Conjecture Holds up to Epsilon for Elliptic Curves over the Rationals},
+  pdfauthor={Dave Goel}
+}
+
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+\newcommand{\stmtname}{}
+\theoremstyle{plain}
+\newtheorem*{stmtplain}{\stmtname}
+\theoremstyle{definition}
+\newtheorem*{stmtdefinition}{\stmtname}
+\newenvironment{stmt}[2][]{\renewcommand{\stmtname}{#2}\if\relax\detokenize{#1}\relax\begin{stmtplain}\else\begin{stmtplain}[#1]\fi}{\end{stmtplain}}
+\newenvironment{stmtdef}[2][]{\renewcommand{\stmtname}{#2}\if\relax\detokenize{#1}\relax\begin{stmtdefinition}\else\begin{stmtdefinition}[#1]\fi}{\end{stmtdefinition}}
+
+\title[Relative Lehmer up to epsilon over the full torsion field]{David's Relative Lehmer Conjecture Holds up to Epsilon for Elliptic Curves over the Rationals}
+\author{Dave Goel}
+\subjclass[2020]{Primary 11G50, 11G05; Secondary 11R06, 11S15}
+\keywords{Lehmer problem, relative Lehmer conjecture, N\'eron--Tate height, Weil height, Bogomolov property, elliptic curves, torsion field, supersingular reduction, upper ramification}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize First version: December 17, 2026. This version: December 17, 2026.
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+Let \(E\) be an elliptic curve over a number field \(K\) with infinitely many primes of good supersingular reduction. Put \(F=K(E_{\mathrm{tors}})\) and \(D=[F(P):F]\) for a point \(P\) of infinite order. For every \(\epsilon>0\) we prove that the N\'eron--Tate height of \(P\) is at least \(c(E,K,\epsilon)\,D^{-1-\epsilon}\). This holds in particular for every elliptic curve over the rationals and whenever the \(j\)-invariant has a real conjugate. Division points show that no exponent below one can work. The endpoint \(c/D\) remains open.
+
+This establishes David's relative Lehmer conjecture up to \(\epsilon\) in these cases. The new case is that of curves without complex multiplication. The estimate extends Habegger's height gap at \(D=1\) to arbitrary algebraic points, with no normality assumption. It retains the entire infinitely ramified \(p\)-power torsion tower at every auxiliary prime \(p\), which a bound over the prime-to-\(p\) torsion field cannot do.
+
+We descend the orbit of \(P\) modulo translations by torsion. A translation cocycle on a deep congruence subgroup extends across a block of levels after a controlled multiplication. A small orbit under wild inertia then provides a local origin for comparing whole conjugate sets. An upper ramification estimate for the coefficients of these sets gives enough pairwise contact to overcome the archimedean discrepancy. Choosing among finitely many supersingular primes absorbs the cost of the \(p\)-part of \(D\). Key steps of the proofs are verified in Lean.\footnotemark
+\end{abstract}
+\footnotetext{We verify in Lean 4, checked with lake comparator using nanoda 0.4.32, the deduction of the bound (11) in Theorem B from the inequalities (7)--(10) and the size and level bounds of Sections 5.3 and 6.1, and of the non-CM bound in Theorem A from (11) at finitely many primes, Lemma 4.1 from the coordinate description in Section 3.1, the inequality (8) for the multiplicative group, the span of traceless matrices in Section 3.1, and further elementary steps of Sections 1--7. The local estimates of Sections 2--6, the inequality (8) for $E$, and Theorems A and B themselves are not formalized. Lean source: \url{https://github.com/david44hello/paper_relative-elliptic-lehmer-torsion-field/tree/v1/lean}}
+
+\newpage
+\setcounter{tocdepth}{1}
+\tableofcontents
+
+\section{Introduction}
+
+Let \(K\) be a number field and \(E/K\) an elliptic curve. Fix an algebraic closure \(\bar K\) and put
+\[
+F=K(E_{\mathrm{tors}}),\qquad {\mathcal F}=K^{\mathrm{ab}}F .
+\]
+Our main result concerns the larger field \({\mathcal F}\). The first inequality below implies the assertion in the abstract since adjoining a larger field can only decrease the degree. The second is a relative height bound on the multiplicative group over the very same field.
+
+\begin{stmt}{Theorem A}
+Suppose that \(E\) has infinitely many primes of good supersingular reduction. For each \(\epsilon>0\) there is a constant \(c=c(E,K,\epsilon)>0\) such that
+\[
+\widehat h_E(P)\ge c[{\mathcal F}(P):{\mathcal F}]^{-1-\epsilon},
+\qquad
+h(\alpha)\ge c[{\mathcal F}(\alpha):{\mathcal F}]^{-1-\epsilon}
+\]
+for every \(P\in E(\bar K)\) of infinite order and every \(\alpha\in\bar K^\times\) outside the roots of unity. Here \(\widehat h_E\) is the N\'eron--Tate height for the origin and \(h\) is the absolute logarithmic Weil height. Neither point field need be normal.
+\end{stmt}
+
+This applies whenever \(j(E)\) has a real conjugate, in particular to every elliptic curve over \(\mathbb Q\). Indeed, take a model over \(\mathbb Q(j(E))\) and apply Elkies \cite[{Theorem on p. 165 of the latter}]{El,ElR}. Supersingularity of the geometric reduction depends only on the reduced invariant. Outside the finitely many places of bad reduction of either model, each of these supersingular places therefore gives one over \(K\).
+
+\subsection{The degree in the estimate}
+
+David's relative Lehmer conjecture \cite[{Conjecture 0.1}]{C} for an elliptic curve asks for the lower bound \(c/[F(P):F]\). To see the significance of the exponent, divide a fixed point of infinite order by \(m\). Each division point has height \(m^{-2}\) times the original height and there are \(m^2\) points in the fibre. The degree over any of the fields under consideration is at most a fixed multiple of \(m^2\). The analogous argument on the multiplicative group uses \(m\) in place of \(m^2\). Thus an exponent strictly below one is impossible. We leave the endpoint open.
+
+For curves with complex multiplication (CM) the inequalities follow from Ratazzi \cite[{Theorem 1.1 and Corollary 8.1}]{R} and Amoroso--Zannier \cite[{Theorem 1.1}]{AZ}. Take a finite extension \(K'/K\) defining the endomorphisms. The rational Tate modules are free of rank one over the CM algebra tensored with \(\mathbb Q_\ell\), so their Galois actions over \(K'\) are abelian. Hence \({\mathcal F}\subset (K')^{\mathrm{ab}}\), and the estimates there imply Theorem A. Indeed first weaken each estimate to the power \(-1-\epsilon\) by absorbing logarithmic losses, then use that the degree over \((K')^{\mathrm{ab}}\) is at most that over \(\mathcal F\). In what follows the curve is non-CM.
+
+Habegger \cite[{Theorems 1 and 2}]{H} proved both positive height gaps over the torsion field of every elliptic curve over \(\mathbb Q\), including the CM case. Our question is how the gaps deteriorate with relative degree. Even for a single prime \(p\) of supersingular reduction, a degree measured over the prime-to-\(p\) torsion field can be arbitrarily larger than the degree over \(F\). For example, translate a fixed nontorsion point by primitive \(p\)-power torsion of growing order. This preserves the degree over \(F\). At an unramified good supersingular place over \(p\), the prime-to-\(p\) torsion field is unramified while the local ramification denominators of these translating points grow without bound by \S{}2.2. Adjoining the original point costs at most a fixed degree. The same phenomenon occurs for multiplication by roots of unity on \(\mathbb G_m\).
+
+For \(K=\mathbb Q\) the Weil pairing and Kronecker--Weber give \(\mathbb Q^{\mathrm{ab}}\subset F\), so the degree-one case here is exactly Habegger's. Further results on gaps include Frey's explicit estimates \cite{Fr} and Plessis's theorem over extensions involving a totally split field under additional local and residual hypotheses \cite[{Theorem 1.6}]{Pl}. Sahu proved both gaps over \(L(E_{\mathrm{tors}})\) for every finite extension \(L/K\) under the same hypothesis as Theorem A, namely infinitely many primes of supersingular reduction \cite[{Theorem 1.4}]{Sa}, in particular whenever \(\mathbb Q(j(E))\) has a real embedding \cite[{Corollary 1.5}]{Sa}. Our contribution concerns the dependence on the variable degree, with the entire maximal abelian extension of the ground field included. We make no separate priority claim for the degree-one consequence.
+
+\subsection{A bound using one place}
+
+For \(B=E\) or \(\mathbb G_m\) write \(h_B\) for the corresponding height. Put \(D=[{\mathcal F}(P):{\mathcal F}]\) for a point \(P\in B(\bar K)\) of infinite order.
+
+\begin{stmt}{Theorem B}
+Suppose that \(E\) is non-CM and \(v\) is one place of good supersingular reduction above \(p\ge5\), with \(K_v/\mathbb Q_p\) unramified and the global image on \(E[p]\) equal to \(\mathrm{GL}_2(\mathbb F_p)\). There exist positive constants \(c_v,C_v\), depending only on \(E,K,v\), for which
+\[
+h_B(P)\ge \frac{c_v}{D\,p^{8v_p(D)}}
+\exp\!\big(-C_v\sqrt{\log(3D)}\,\log\log(9D)\big).
+\]
+In particular a single such place gives exponent one up to \(\epsilon\) when the \(p\)-part of \(D\) stays bounded. With infinitely many places we may fix a finite set of them before seeing the point. At one of these places the \(p\)-part of \(D\) is small enough to give Theorem A.
+\end{stmt}
+
+\subsection{Strategy}
+
+Our strategy extends Habegger's method \cite[{\S{}1}]{H}. At a supersingular prime he separates the unramified case, where a Frobenius square acts centrally \cite[{Lemma 3.2}]{H}, from the ramified case, where an element of higher inertia and its large centralizer serve in place of Frobenius \cite[{Lemmas 4.2 and 5.2}]{H}. His generation by conjugates \cite[{Lemma 6.2(i)}]{H} makes descent along the \(p\)-power torsion tower possible \cite[{\S{}6}]{H}. For the gaps over finite enlargements, Sahu already passes to general number fields with infinitely many supersingular primes by using the field of the invariant and Plessis's criterion \cite[{Lemma 2.1 and Theorem 1.4}]{Sa}. At positive relative degree the objects to descend are entire orbits. We compute the upper ramification action on primitive lifts over arbitrary unramified local bases, extend a torsion translation cocycle across several levels at controlled cost, and turn congruences of orbit polynomials into many distinct pairs of close points. These steps also accommodate the extra abelian directions in the compositum.
+
+The global input bounds the sum of local contacts of distinct points in a set of size \(N\) by a constant times \(N\log(2N)\) plus \(N^2\) times the largest height. We seek a set of points of comparable heights, of size at most \(D\) times controlled factors, in which each point has more than a logarithmic amount of contact with the others at a positive fraction of the places above \(v\). The point set must be global, although the pairs contributing to the sum may depend on the place.
+
+We track the orbit over \({\mathcal F}\) modulo torsion. Its field of definition in the torsion tower may have enormous ramification. The upper ramification calculation in \S{}2 and the group structure in \S{}3 detect its last active level. The main difficulty is that an automorphism preserving the orbit modulo torsion may move the entire orbit by a common torsion point. In \S{}4 we remove the prime-to-\(p\) ambiguity and extend the resulting cocycle through a block of \(J\) levels. The height cost of that extension is at most \(p^{4J}\), independent of the starting level.
+
+In the deeply ramified case we use an affine action on a union of conjugate sets. A small orbit for wild inertia supplies a local origin. Subtracting it restores the ordinary Galois action on differences. We estimate displacements of the coefficients of a polynomial of the whole set and show separately that the change of origin does not spoil the contact obtained this way. This yields exponentially many partners in \(J\) while keeping \(J\) of order \(\log\log(9D)\).
+
+In the remaining case we can work over a field unramified at \(v\). The idea of summing contacts over several scalar Frobenius levels comes from the November 2026 research draft \emph{Elliptic Lehmer Bounds over Global Fields}, contributed by Jit Wu Yap \cite[{Theorem 1(2) and \S{}\S{}5--6}]{Y}. Its relative degree is taken over the prime-to-\(p\) torsion field. Here we use an interval of constant orbit size and a congruence of monic polynomials after descent from the full tower. The reference records the origin of the idea. No theorem from that draft is required. Section 7 assembles the estimates and gives the degree consequences.
+
+\section{Upper ramification and supersingular division}
+
+\subsection{Relative displacement of a coefficient}
+
+Let \(k/\mathbb Q_p\) be finite unramified. Normalize \(v(p)=1\) on its algebraic closure and put \(v(0)=+\infty\). Write \(I^r\) for the \textbf{upper} groups of absolute inertia, with the group at a break taken on the left and \(I^0\) denoting full inertia. For an algebraic \(x\), let \(|I^r x|\) denote its orbit size. The variables \(u,w,r,t\) in the next lemma are local ramification indices. In \S{}\S{}5--6 a subscript \(w\) instead denotes a prolongation of the fixed place.
+
+\begin{stmt}{Lemma 2.1}
+For \(0<u<w\), \(\tau\in I^w\), \(x\ne0\) algebraic, we have
+\[
+v\big(\tau(x)/x-1\big)\ \ge\ \int_u^w\frac{dr}{|I^r x|}
+\ \ge\ \frac{w-u}{|I^u x|}. \tag{1}
+\]
+No normality of \(k(x)/k\) is assumed. In particular no tame factor occurs in the denominator on the right.
+\end{stmt}
+
+\begin{proof}
+Take a finite Galois extension of \(k\) containing \(x\), and pass in the base to its maximal unramified subfield. This leaves upper groups at positive indices unchanged. Denote the resulting totally ramified group by \(G\), its order by \(e\), the stabilizer of \(x\) by \({\mathcal H}\), and a uniformizer of the extension by \(\pi\). Use the Herbrand convention \(G_t=G_{\lceil t\rceil}\) for \(t\ge0\). Put \(i_G(s)=e v(s\pi-\pi)\), so \(G_t=\{s:i_G(s)\ge1+t\}\). The upper groups in the finite quotient are the images of the absolute ones by Herbrand's theorem \cite[{IV, \S{}3}]{LF}. We can assume \(\tau\notin {\mathcal H}\). The signed norm \(\pi_{\mathcal H}\) of \(\pi\) down to the fixed field of \({\mathcal H}\) is a uniformizer there. Every integral element of that field is an integral polynomial in \(\pi_{\mathcal H}\) over the unramified base. In particular the valuation of its displacement is at least \(v(\tau\pi_{\mathcal H}-\pi_{\mathcal H})\). Put \(f(X)=\prod_{h\in {\mathcal H}}(X-h\pi)\). We claim, as in the proof of \cite[{IV, \S{}1, Proposition 3}]{LF}, that
+\[
+v(\tau\pi_{\mathcal H}-\pi_{\mathcal H})=v(f(\tau\pi))=e^{-1}\sum_{h\in {\mathcal H}}i_G(h^{-1}\tau).
+\]
+The second equality follows by factoring \(f\) and using invariance of the valuation. For the first, \((\tau f)(\tau\pi)=0\). Each coefficient of \(f-\tau f\) has valuation at least \(v(\tau\pi_{\mathcal H}-\pi_{\mathcal H})\) by the displacement bound, so this is a lower bound for \(v(f(\tau\pi))\). The constant coefficient attains it, being the difference of the signed norms. All positive-degree terms have strictly larger valuation at \(\tau\pi\), proving the other inequality as well. No normality of \({\mathcal H}\) is used. Writing \(x\) as a power (possibly negative) of \(\pi_{\mathcal H}\) times a unit gives
+\[
+v(\tau x/x-1)\ge v(\tau\pi_{\mathcal H}-\pi_{\mathcal H})-|{\mathcal H}|/e
+=e^{-1}\int_0^\infty |{\mathcal H}\tau\cap G_t|\,dt.
+\]
+Indeed the valuation of a change of a unit is at least that of the change of \(\pi_{\mathcal H}\), and for any integer power the relative change has valuation at least that of \(\tau\pi_{\mathcal H}/\pi_{\mathcal H}-1\). For negative powers use \(v(u^{-1}-1)=v(u-1)\) for a unit \(u\). The subtraction removes exactly the initial unit interval for each \(i_G\). For \(t\) of upper index \(r\) between \(u\) and \(w\) the coset contains \(\tau\in G_t\) and this cardinality is \(|{\mathcal H}\cap G_t|\). Change variables using \(dr=|G_t|dt/e\). The factor \(|{\mathcal H}\cap G_t|/|G_t|\) is the reciprocal orbit size by the stabilizer formula, proving (1).
+\end{proof}
+
+\subsection{Exact orbits at supersingular reduction}
+
+Habegger \cite[{Lemma 3.3}]{H} uses Lubin--Tate theory to describe ramification and transitivity in his local supersingular tower. We work instead in each primitive point field and compute the last upper index of each displacement, without assuming abelianity of the splitting field or excluding the exceptional reduced invariants.
+
+\begin{stmt}{Lemma 2.2}
+Let \(E/k\) have good supersingular reduction and set \(q=p^2\). For an integer \(l\ge1\) the action of \(I^l\) on \(E[p^l]\) is trivial. On the lifts to order \(p^{l+1}\) of \textbf{each} primitive point of order \(p^l\) it is transitive. More generally, for \(N>l\), the \(I^l\)-orbit of each primitive \(P\in E[p^N]\) consists of every \(P+T\) with \(T\in E[p^{N-l}]\). The restriction \(p\ge5\) will enter only later. We do not require \(k\) to have residue degree one or two, or the tower to be abelian.
+\end{stmt}
+
+\begin{proof}
+All these points reduce to zero. In a smooth formal parameter \(z_E\) at zero, the reduction of \([p]\) has leading degree \(q\) by supersingularity \cite[{IV, V}]{Si}. Its linear term in characteristic zero is \(p z_E\), and the intermediate coefficients belong to \(p\mathcal O_k\) by unramifiedness. The valuation of \(z_E(T)\) for \(T\) of exact order \(p^j\) is therefore
+\[
+b_j=1/((q-1)q^{j-1}).
+\]
+Indeed for order \(p\) the two terms of valuations \(1+v(z_E)\) and \(qv(z_E)\) must tie. For higher order the image has valuation at most \(b_1\), forcing \(qv(z_E)\) to be the strict minimum. The difference of two parameters has valuation that of the formal difference, by the integral group law.
+
+Consequently \(z_E(P)\) has ramification denominator \((q-1)q^{N-1}\), equal to the number of primitive points. The ramification index of the parameter field is at least this denominator, while its degree is at most the number of points. Equality holds throughout. In particular the parameter generates the point field, inertia acts transitively and \(z_E(P)\) is a uniformizer of its field after the unramified base change above, now made in a Galois splitting field of \(E[p^N]\). Take \({\mathcal H}\) to stabilize \(P\). For \(sP\ne P\) write \(d(s)=v(z_E(sP)-z_E(P))\). Both the signed norm uniformizer in Lemma 2.1 and \(z_E(P)\) generate the integer ring of the same totally ramified intermediate field over the enlarged unramified base. Each is therefore an integral polynomial in the other with coefficients fixed by \(s\). Applying \(s\) and factoring the polynomial difference shows that the displacement of each has valuation at least that of the other. This gives equality, so
+\[
+d(s)= e^{-1}\sum_{h\in {\mathcal H}}i_G(sh)=e^{-1}\int_0^{\mu(s)}|{\mathcal H}\cap G_{t-1}|\,dt,\qquad
+\mu(s)=\max_{h\in {\mathcal H}}i_G(sh).
+\]
+Indeed for \(0<t\le \mu(s)\) the coset \(s{\mathcal H}\) meets \(G_{t-1}\) in a translate of \({\mathcal H}\cap G_{t-1}\), and for \(t>\mu(s)\) it misses that group. Here \(i_G\) is conjugacy invariant, the first equality uses \({\mathcal H} s\) or \(s{\mathcal H}\) interchangeably, and \(G_{t-1}=G\) for \(0<t<1\). For \(s\in {\mathcal H}\) use infinite depth and maximum. Thus \(d(s)\) strictly orders the distinct maxima. For \(s\notin {\mathcal H}\) the last lower index at which \(s{\mathcal H}\) meets the ramification group is \(\mu(s)-1\). Its last upper index is exactly \(\varphi(\mu(s)-1)\), by the definition of upper numbering. At a finite cutoff \(\mu\) attained as one of these maxima we have
+\[
+1+\varphi(\mu-1)=e^{-1}\int_0^\mu |G_{t-1}|\,dt
+=\sum_{s{\mathcal H}\in G/{\mathcal H}}\min(d(s),d_0),
+\]
+where \(\varphi\) is the Herbrand function and \(d_0\) is the depth corresponding to \(\mu\). Indeed split \(G_{t-1}\) into its intersections with the cosets \(s{\mathcal H}\). The contribution of \(s{\mathcal H}\) is the integral of \(|{\mathcal H}\cap G_{t-1}|/e\) from zero to \(\min(\mu(s),\mu)\). By the preceding depth formula this is exactly \(\min(d(s),d_0)\), including for the identity coset. At \(d_0=b_N\) the sum is one. Raising the cutoff from \(b_{j+1}\) to \(b_j\) adds \(q^j(b_j-b_{j+1})=1\), because \(P+E[p^j]\) are precisely the points that contribute this increment. The last upper index for differences of order \(p^j\) is \(N-j\). This proves the asserted orbits, including the conventions at breaks. In particular taking \(N=l\) in the break calculation gives trivial action on the entire level \(l\).
+\end{proof}
+
+As a consequence the image of \(I^l\) in \((1+p^l M_2(\mathbb Z_p))/(1+p^{l+1}M_2(\mathbb Z_p))\) contains a nonscalar matrix in additive coordinates. Indeed its action on any primitive lift produces all \(p^2\) possible increments. This is the local noncentrality needed for the global argument.
+
+\section{Galois groups over the compositum}
+
+Resume the global notation of Theorem B. Put
+\[
+{\mathcal F}=K^{\mathrm{ab}}(E_{\mathrm{tors}}),\quad H=\operatorname{Gal}(\bar K/{\mathcal F}),\quad
+\Gamma=G_K/H,\qquad G_K=\operatorname{Gal}(\bar K/K).
+\]
+Fix a place \(v\) of good supersingular reduction with \(k=K_v\) unramified over \(\mathbb Q_p\), \(p\ge5\), for which the global image on \(E[p]\) is \(\mathrm{GL}_2(\mathbb F_p)\). Only finitely many rational primes are excluded by the extra conditions, by Serre's mod-\(p\) surjectivity theorem \cite[{p. 260, (7) and \S{}4.2, Th\'eor\`eme 2, p. 294}]{S}. Fix a prolongation, with local upper groups \(I^l\). All group images below are closed. Use the faithful coordinates in \(\Gamma\) given by the action on prime-to-\(p\) torsion, the \(p\)-adic representation and restriction to \(K^{\mathrm{ab}}\). Inertia has trivial first coordinate by good reduction \cite[{Theorem 1, p. 493}]{ST}. The determinant of the second is the cyclotomic character \(\chi\) of the third by the Weil pairing.
+
+\subsection{The two parts of the filtration}
+
+Let \(\Lambda_l\) be the image of \(I^l\) on \(K^{\mathrm{ab}}\), \(l\ge0\). By local reciprocity and its ramification theorem \cite[{Chapters XIII--XV, especially XV, \S{}2}]{LF}, \(\Lambda_0\) is the image of \(\mathcal O_k^\times\) and \(\Lambda_l\) for \(l\ge1\) is the image of \(1+p^l\mathcal O_k\). These assertions in the infinite quotient follow by passage to finite quotients and compactness. Thus for \(l\ge1\), \(\Lambda_l=p^{l-1}\Lambda_1\) in additive notation, by the local logarithm. The \(\mathbb Z_p\)-module \(\Lambda_1\) has rank \(r\le[k:\mathbb Q_p]\). Its image under \(\chi\) at level \(l\) is \(1+p^l\mathbb Z_p\), by local norm compatibility (up to inversion) and surjectivity of the trace on unramified integer rings. The finite-field trace is onto even when the residue degree is divisible by \(p\), and lifting gives the assertion for the integer rings. Choose \(s\ge1\) so that \(\Lambda_s\) is free, and put \(b=3+r\).
+
+For \(l\ge s\) define \(\Gamma_l\) by the coordinate conditions
+\[
+(1,A,\lambda),\qquad A\equiv1\bmod p^l,\qquad\lambda\in\Lambda_l.
+\]
+These are normal subgroups, since the first two congruence conditions are normal and the third coordinate is abelian. Their intersection is trivial. In fact
+\[
+\Gamma_l=\{(1,A,\lambda): A\in1+p^lM_2(\mathbb Z_p),
+\lambda\in\Lambda_l,\ \det A=\chi(\lambda)\}. \tag{2}
+\]
+The generation by conjugates in \cite[{Lemma 6.2(i)}]{H} is the antecedent of this argument. Here we retain the abelian coordinate while generating the determinant-one part. The local group \(I^l\) lies in the indicated level by Lemma 2.2 and projects onto \(\Lambda_l\). Commuting its elements with elements of \(G_K\) kills the first and third coordinates. Modulo the next matrix level these commutators give \(gXg^{-1}-X\) with all \(g\in\mathrm{GL}_2(\mathbb F_p)\) and some nonscalar \(X\), by the consequence of Lemma 2.2. Their span is all traceless matrices. Indeed the span is invariant and nonzero, and the adjoint module on traceless matrices is irreducible. Conjugation by upper and lower unipotents, followed by extraction of the linear term in their parameter (degree at most two), gives stability under the brackets with the two root vectors. Three values suffice to extract the linear coefficient since the degree is at most two and \(p\ge5\). If \(e_+,e_-\) are the two root vectors, stability under their adjoint actions gives stability under \([\mathrm{ad}(e_+),\mathrm{ad}(e_-)]=\mathrm{ad}([e_+,e_-])\) as well. The span is thus an ideal. Simplicity of \(\mathfrak{sl}_2\) in characteristic \(p\ge5\) proves the assertion. Taking successive \(p\)-th powers preserves the leading matrix one level farther down, by the binomial formula. Approximation at the successive levels and closedness therefore give the whole principal level \(l\) subgroup of \(\mathrm{SL}_2(\mathbb Z_p)\) with both other coordinates trivial. For a desired triple choose a local lift of its third coordinate. Multiplying by an element of this special linear subgroup adjusts its second coordinate to the required matrix. This proves (2).
+
+The central section \(\lambda\mapsto (1,\sqrt{\chi(\lambda)}\,{\mathrm{Id}},\lambda)\) uses the unique square root congruent to one. It identifies (2) with the direct product of that special linear group at level \(l\) and \(\Lambda_l\). In particular
+\[
+[\Gamma_m:\Gamma_n]=p^{b(n-m)}\qquad(n\ge m\ge s).
+\]
+When \(n\le2m\) the quotient is additive, with coordinates \((X,\nu)\) modulo \(p^{n-m}\) obtained by subtracting the identity from the special linear factor and dividing by \(p^m\), and writing \(\lambda=p^{m-s}\nu\) in \(\Lambda_s\). The matrix is traceless modulo \(p^{n-m}\). All such coordinates occur. Given the matrix class, lift to a traceless integral matrix \(Y\) and take \(\exp(p^mY)\), which reduces to \(1+p^mY\) modulo \(p^{2m}\). Conjugation by \(G_K\) is ordinary matrix conjugation on the first and trivial on the second. Denote the preimage of \(\Gamma_m\) in \(G_K\) by \(G_m\).
+
+\subsection{An unramified subfield}
+
+Let \(U\) be the compositum of the prime-to-\(p\) torsion field with the maximal subextension of \(K^{\mathrm{ab}}\) unramified at \(v\). Then \(U/K\) is Galois, unramified at \(v\), and
+\[
+[G_U:G_n]\le C_v p^{bn}\quad(n\ge s),
+\]
+where \(G_U=\operatorname{Gal}(\bar K/U)\). Indeed \(G_U/H\) has first coordinate trivial, third in \(\Lambda_0\) and second in \(\mathrm{GL}_2(\mathbb Z_p)\). The level \(s\) conditions have finite index there.
+
+We adapt Habegger's central Frobenius square \cite[{\S{}1, p. 4 of the author version, and Lemma 3.2}]{H} by taking a further power that works over the given residue field.
+
+A positive power \(\phi\) of local arithmetic Frobenius acts centrally on \(U\). Choose its power so that the corresponding residue field Frobenius of degree \(Q_0=p^{2e}\) over \(\mathbb F_p\) equals \([p^e]\) on the supersingular special fibre. Indeed \([p]\) on the special fibre is purely inseparable of degree \(p^2\). Writing \(f=[k:\mathbb Q_p]\), the two purely inseparable isogenies \([p^f]\) and the square of residue Frobenius differ by an automorphism since both factor through relative \(p^{2f}\)-Frobenius with residual degree one \cite[{II--III}]{Si}. This origin-preserving automorphism is defined over the residue field, commutes with residue Frobenius and has finite order. Taking that power gives the claimed identity. Good reduction identifies the action on prime-to-\(p\) torsion with this scalar. The other factor of \(U\) is abelian.
+
+\subsection{Many places detect the last level}
+
+The analogue of Habegger's centralizer estimate \cite[{Lemma 5.2}]{H} must apply to every translated block at once. We obtain it from conjugation on the last layer, using the generation principle of \cite[{Lemma 6.2(i)}]{H} in the form proved in \S{}3.1.
+
+\begin{stmt}{Lemma 3.1}
+Suppose \(n=m+J\), \(m\ge\max(s,J)\), \(J\ge2\). Let \(\mathcal S\) be a finite subset of a discrete \(G_K\)-set, fixed as a set by \(G_n\) but moved by \(G_{n-1}\). For a fraction at least \(\delta=1/|\mathrm{GL}_2(\mathbb F_p)|\) of the prolongations of \(v\), there is \(t\) in the local \(I^{m+1}\) for that prolongation such that \(t^{p^{J-2}}\) moves the set and every one of its \(G_m\)-translates.
+\end{stmt}
+
+\begin{proof}
+The images of \((I^{m+1})^{p^{J-2}}\) and their conjugates span \(\Gamma_{n-1}/\Gamma_n\) (powers here can be taken element by element). In the matrix coordinate the differences of conjugates span the traceless part by the preceding argument at \(m+1\), and the abelian coordinate surjects by \(\Lambda_{n-1}=p^{J-2}\Lambda_{m+1}\). Here the \(p^{J-2}\)-power carries each leading coordinate at \(m+1\) to the identical leading coordinate at \(n-1\). By normality \(G_n\) fixes all translates of \(\mathcal S\) as sets. The stabilizer of \(\mathcal S\) in \(G_{n-1}\) cuts out a proper subspace, so some single conjugated power moves the set. Conjugation on the last layer depends only on the matrix modulo \(p\). The full coset of conjugators with that residue therefore works. Indeed conjugating a local element by \(g\) puts it in the corresponding local group at the prolongation transported by \(g\), and changing \(g\) within this coset leaves the power unchanged modulo \(G_n\). Prolongations are sampled by Haar probability on \(G_K\), equivalently the local degree weights on every finite Galois level. In particular the fraction does not shrink with \(J\) or \(n\). Since \(\Gamma_m/\Gamma_n\) is abelian, the same power moves every translate of the set by \(G_m\).
+\end{proof}
+
+\section{Descent of the orbit modulo torsion}
+
+In Habegger's descent along \(p^n\)-torsion \cite[{\S{}6}]{H}, one asks whether a point descends to the preceding field. Here the corresponding object is a finite orbit. Even if its image modulo torsion descends, the orbit itself can acquire a translation. We first isolate that translation.
+
+Retain the filtration of \S{}3. Work in \(B=E\) or \(\mathbb G_m\) in additive group notation. Write \(M=B(\bar K)_{\mathrm{tors}}\), \(M_p=M[p^\infty]\), and \(\pi:B(\bar K)\to B(\bar K)/M\). The field \({\mathcal F}\) contains every element of \(M\), using the Weil pairing in the multiplicative case. Write \(h_B\) for the N\'eron--Tate height of \((0)\) on \(E\) or the absolute logarithmic Weil height on \(\mathbb G_m\). They are invariant under torsion translation and Galois action, with \(h_B([p^k]P)\le p^{2k}h_B(P)\) for \(k\ge0\). Throughout \S{}\S{}4--6, \(H\) is the global subgroup of \S{}3 and \(M\) is the torsion module. The letter \(z\) in \S{}5 will denote a point serving as a local origin, with \(z_E\) reserved for the formal parameter.
+
+\subsection{Removing collisions before descent}
+
+Take \(P\) of infinite order and put
+\[
+D=[{\mathcal F}(P):{\mathcal F}]=|HP|,\qquad a=v_p(D),\qquad O_0=H([p^a]P),\qquad d=|O_0|.
+\]
+The set of \(T\in M_p\) for which \(P+T\in HP\) is exactly the group of \(p\)-primary translations preserving \(HP\). Indeed \(H\) fixes each \(T\) and is transitive. This finite group acts freely on \(HP\), so its order divides \(D\) and \([p^a]\) kills it. The same description applies at every orbit point. Thus \(d\mid D\), and distinct points of \(O_0\) never differ by an element of \(M_p\), since \([p^a]^{-1}M_p=M_p\). The same noncollision property holds on every translate, Galois image and further \(p\)-multiple of this orbit.
+
+Let \(n\) be the least integer at least \(s\) for which \(G_n\) stabilizes \(\pi(O_0)\) as a set. The stabilizer is open and contains \(H\). Since \(G_n\) decreases to \(H\), compactness gives existence of such a level. For \(g\in G_n\), \(gO_0=O_0+T\) for some torsion \(T\). Indeed match one point modulo torsion, then take its \(H\)-orbit using normality. The ambiguity is the translation group \(C\) preserving \(O_0\), finite of order prime to \(p\) by noncollision and Cauchy's theorem. The group \(G_n\) fixes prime-to-\(p\) torsion, via the Weil pairing on the prime-to-\(p\) torsion of \(E\) in the case of \(\mathbb G_m\). The prime-to-\(p\) component of \(T\) modulo \(C\) therefore defines a continuous homomorphism from \(\Gamma_n\) into a discrete prime-to-\(p\) torsion group, necessarily zero since \(\Gamma_n\) is pro-\(p\). Consequently there is a unique \(f(g)\in M_p\) such that
+\[
+gO_0=O_0+f(g).
+\]
+Uniqueness gives \(f(gg')=f(g)+g f(g')\). The cocycle is continuous since the set has open stabilizer, and it factors through \(\Gamma_n\) because \(H\) preserves the set and fixes all torsion. The procedure keeps a single \(H\)-orbit. For comparison, one could try to translate \(HP\) by a point \(C_*\) satisfying \([D]C_*=\sum_{x\in HP}x\). Although the sum is fixed by \(H\), a chosen division point need not be fixed. Subtracting it could introduce new conjugates and invalidate the orbit count.
+
+\subsection{Normalization and extension}
+
+There is a central element \(\zeta\in\Gamma_n\) acting on \(M_p\) by a scalar \(u\) with \(v_p(u-1)=n\). Take the central section of \S{}3.1 with cyclotomic value \((1+p^n)^2\), acting on \(p\)-primary elliptic torsion by \(1+p^n\) and on \(p\)-power roots of unity by its square. Choose \(T\in M_p\) with \((u-1)T=f(\zeta)\) by divisibility. Replace \(O_0\) by \(O=O_0-T\) and \(f(g)\) by \(f(g)-(g-1)T\). The new cocycle vanishes at \(\zeta\). Comparing \(f(\zeta g)\) with \(f(g\zeta)\) shows that \(p^n f(g)=0\). Thus \(f\) is now a homomorphism to \(M_p[p^n]\), since \(\Gamma_n\) acts trivially there.
+
+This homomorphism kills \(\Gamma_{2n}\). Every element of that subgroup is a \(p^n\)-th power from \(\Gamma_n\) by the product description in \S{}3.1. For the matrix factor, divide the logarithm by \(p^n\) and exponentiate. For clarity, the matrix series for logarithm and exponential are inverse on the indicated principal levels for \(p\ge5\) by their one-variable identities and convergence. The determinant of the exponential is the exponential of the trace, so the logarithm in the special linear factor is traceless. The assertion in the abelian factor is immediate.
+
+\begin{stmt}[extension of the cocycle]{Lemma 4.1}
+Suppose \(n=m+J\) with \(J\) a nonnegative integer and \(m\ge\max(s,J)\). There is a continuous cocycle \(f_*:G_m\to M_p[p^m]\) trivial on \(H\) whose restriction to \(G_n\) is \([p^{2J}]f\).
+\end{stmt}
+
+\begin{proof}
+By the additive coordinates of \S{}3.1, \(f\) is an additive map \(\psi\) on
+\[
+\big(\mathfrak{sl}_2(\mathbb Z_p)\oplus\Lambda_s\big)/p^n
+\]
+at level \(n\). At level \(m\) use the map \(f_*(g)=[p^J]\psi(X)\) on the analogous coordinates \(X\) modulo \(p^m\) of \(\Gamma_m/\Gamma_{2m}\). Here we lift \(X\) arbitrarily modulo \(p^n\). Changing the lift adds a multiple of \(p^m\) before applying \(\psi\), which disappears after multiplication by \(p^J\) since \(m+J=n\). Its image is killed by \(p^m\), so it is also a cocycle for the actual \(G_m\)-action. The level-\(m\) coordinate of a level-\(n\) element is \(p^J\) times its level-\(n\) coordinate modulo \(p^m\), with the same central section. Hence
+\[
+f_*|_{G_n}=[p^J][p^J] f=[p^{2J}]f .\qedhere
+\]
+\end{proof}
+
+Let \(G_m\) act on points by \(g*x=gx-f_*(g)\). In this affine action \(G_n\) stabilizes \(S=[p^{2J}]O\). The affine action agrees with ordinary action on \(H\) and satisfies \(g*x-g*y=g(x-y)\). The union
+\[
+\mathcal Z=\bigcup_{g\in G_m}g*S
+\]
+is partitioned into at most \(p^{bJ}\) distinct sets of the form \(g*S\), called blocks. Each is an \(H\)-orbit of size \(d\). Distinct blocks are disjoint. Indeed \(H\) is normal in \(G_m\) and fixes all translating torsion, so \(g*S\) is the \(H\)-orbit of \(g*x\) for any \(x\in S\). The action is continuous on this finite set. For every \(k\ge0\), images under \([p^k]\) are again whole \(H\)-orbits of size \(d\) and pairwise equal or disjoint. Count identical images only once. This is legitimate even when the union loses cardinality, since the detection in Lemma 3.1 is on classes and hence persists under every nonzero multiplication, which is injective on the quotient by \(M\).
+
+\subsection{The shallow alternative}
+
+For any \(n\), \([p^n]O\) is stable for the ordinary action of \(G_n\). The union of the translates of \([p^n]O\) under \(G_U\) is the \(G_U\)-orbit of any one of its points by \(H\)-transitivity. This orbit has size between \(d\) and \(C_v p^{bn}d\), with the same bounds after any number of further \(p\)-multiplications. The initial height here is at most \(p^{2(a+n)}h_B(P)\). We use this alternative only when \(n\) is at most a constant times the block length plus a fixed constant.
+
+\section{Contact at a ramified place}
+
+The local antecedent is Habegger's estimate for a higher ramification element \cite[{Lemma 4.2}]{H}, combined there with a centralizer bound \cite[{Lemma 5.2}]{H}. We use the simultaneous version in Lemma 3.1 and estimate contacts with a whole translated orbit.
+
+Use \S{}4 with \(m\ge\max(s,J)\), \(J\ge2\), \(n=m+J\). Work at one prolongation of \(v\), with valuation \(v(p)=1\). Write \(i(x,y)\) for the valuation of contact on the good model of \(E\) or on \(\mathbb P^1\) for \(\mathbb G_m\). Thus it is the minimum valuation of the two-row minors of integral projective coordinates with a unit in each row, using a good plane cubic model in the first case. It is zero for different reductions and infinite at equality. For any three points we have \(i(x,z)\ge\min(i(x,y),i(y,z))\), as is seen by comparing in one affine chart when both depths are positive. On \(E\) it is the depth of the formal difference for equal reductions, by the smooth model and invariance under translation. On \(\mathbb G_m\), contact dominates
+\[
+i^\times(x,y)=\max(0,v(x/y-1)).
+\]
+Indeed this is symmetric, positive only for equal valuations, when the projective contact equals \(v(x/y-1)+|v(y)|\). In the argument using the group law take \(j=i\) on \(E\) and \(j=i^\times\) on \(\mathbb G_m\). These are translation invariant. Throughout, group expressions in additive notation on \(\mathbb G_m\) denote products and quotients.
+
+For either \(j\), if \(j(x,y)>0\), then
+\[
+j([p]x,[p]y)\ge\min\{p\,j(x,y),1+j(x,y)\}. \tag{3}
+\]
+This follows from the integral formal group series at the origin, with terms of degree below \(p\) divisible by \(p\) (the special fibre multiplication factors through Frobenius, and the base is unramified). For the multiplicative group it is the binomial formula. In particular \(k\) steps give at least \(\min(p^k j,1)\), and every subsequent step once depth one is attained adds at least one there.
+
+\subsection{Elimination of the local translation}
+
+Put \(B_0=a+bJ\). Our aim is a lower bound on the total contact of the distinct points of \([p^{3B_0}]\mathcal Z\). We first work with the original blocks, using a local translate only to estimate the contact.
+
+The finite union \(\mathcal Z\) in \S{}4.2 consists of \(d\) times a power of \(p\) points, since its blocks form a transitive set for \(\Gamma_m/\Gamma_n\). Its cardinality has \(p\)-valuation at most \(B_0\). The group \(I^m\subset G_m\) is pro-\(p\) at this prolongation. Hence in the affine action there is a \(z\in\mathcal Z\) whose \(I^m\)-orbit has size at most \(p^{B_0}\). Otherwise the sum of all orbit sizes would be divisible by \(p^{B_0+1}\). This choice is local. No conjugates of \(z\) are appended to the global set.
+
+Fix \(\tau\in I^{m+1}\). Set \(y=\tau*z-z\). Under \textbf{ordinary} \(I^m\) this difference has at most \(p^{2B_0}\) images, by taking differences within the affine orbit of \(z\). For \(E\), \(y\) reduces to zero since \(\tau\) is in inertia and the translation \(f_*(\tau)\) has \(p\)-power order at a supersingular place. For \(\mathbb G_m\), the quotient \(\tau(z)/z\) is a unit even when \(z\) is a nonunit and the translating root of unity is a unit. Apply (1) to the formal parameter of \(y\) on \(E\) when nonzero, or to the unit \(y\) itself on \(\mathbb G_m\). The formal parameter is defined over the base and hence has no more images than \(y\). Apply the estimate with \(u=m\), \(w=m+1\) and \(\tau^i\) in place of \(\tau\). We get
+\[
+j(\tau^i y,y)\ge p^{-2B_0}\qquad (i\ge0).
+\]
+The affine \(\tau\)-cycle of \(z\) has \(p\)-power length dividing \(p^{B_0}\). Telescoping using ordinary action on differences gives
+\[
+0=\tau^{p^{B_0}}*z-z=\sum_{i=0}^{p^{B_0}-1}\tau^i y.
+\]
+Replacing each summand by \(y\) changes the sum by an element of depth at least \(p^{-2B_0}\), since group elements of a given minimum depth form a subgroup. Applying (3) another \(2B_0\) times then gives
+\[
+j([p^{B_0}]y,0)\ge p^{-2B_0},\qquad j([p^{3B_0}]y,0)\ge1. \tag{4}
+\]
+Here and below \(0\) denotes the group identity.
+
+\subsection{Comparing a block and its image}
+
+For a block \(V\) of \(\mathcal Z\) consider \(V-z\). Its ordinary \(I^m\)-orbit as a set has size at most \(p^{bJ+B_0}\le p^{2B_0}\), because the two affine factors have at most \(p^{bJ}\) and \(p^{B_0}\) images. We claim for each \(x\in V\) that
+\[
+\sum_{x'\in V} j\big(x-z,\tau(x'-z)\big)\ \ge\ p^{-2B_0}. \tag{5}
+\]
+
+For \(E\), choose a projection for the finite union of \(V-z\) and \(\tau(V-z)\). We use one integral coordinate \(L_1/L_0\) with coefficients in a finite unramified extension, such that the denominator is a unit at all points used and the valuation of each projected difference equals the contact. Indeed choose \(L_0\) avoiding the finitely many reductions. In that affine chart choose \(L_1\) avoiding the hyperplanes annihilating the first nonvanishing difference vectors of distinct pairs, by scaling each difference to minimum valuation zero before reducing. The algebraic residue field is infinite and every choice lifts over a finite unramified field. Inertia fixes the projection. The monic polynomial of the projected values on \(V-z\) has integral coefficients with at most \(p^{2B_0}\) images each under \(I^m\). Its transform by \(\tau\) has coefficients congruent to the same depth \(p^{-2B_0}\) by (1). Evaluate the transformed polynomial at the original root for \(x-z\). Additivity of valuation on its linear factors gives (5).
+
+For \(\mathbb G_m\), use the subset of \(V/z\) of fixed valuation \(r=v(x/z)\). Its orbit has the same upper bound since valuation is invariant. Write its monic polynomial as \(X^h+\sum_{\nu=1}^h c_\nu X^{h-\nu}\). Then \(v(c_\nu)\ge\nu r\) even for negative \(r\). The \textbf{relative} estimate (1) gives \(v(\tau c_\nu-c_\nu)\ge\nu r+p^{-2B_0}\), including zero coefficients. At \(x/z\) the transformed polynomial thus has valuation at least \(hr+p^{-2B_0}\). Subtract \(r\) from the valuation of each factor to get (5) on this subset alone. All other terms are nonnegative.
+
+Write \(L=3B_0\). By (3), the sum in (5) after multiplication of both arguments by \(p^L\), with each term capped at one, is at least one. Indeed one term reaching one suffices, and otherwise the lower bound is multiplied by at least \(p^L\). As
+\[
+(x-z)-\tau(x'-z)=x-\tau*x'+y,
+\]
+(4) allows removal of \([p^L]y\) without decreasing any capped depth. Thus for every \(x\in V\),
+\[
+\sum_{x'\in V}\min\{1,i([p^L]x,[p^L](\tau*x'))\}\ge1. \tag{6}
+\]
+
+\subsection{Distinct partners and the global set}
+
+Take the global set \(Z=[p^L]\mathcal Z\) with duplicates removed. It has \(N\le Dp^{bJ}\) points of height at most \(p^{2(a+2J+L)}h_B(P)\). Since \(n>s\), minimality of \(n\) makes Lemma 3.1 applicable to \(\pi(O_0)\). Passing from \(O_0\) to \(S\) induces multiplication by \(p^{2J}\) on classes, so the stabilizer does not change. At a fraction at least \(\delta\) of the prolongations, the lemma provides \(t\in I^{m+1}\) of that prolongation such that \(t^{p^{J-2}}\) moves the projected class set of \textbf{every} block. Modulo torsion the affine action coincides with ordinary action. The period of each such class set under \(t\) is a power of \(p\) dividing \(p^{J-1}\) by the filtration and is therefore exactly \(p^{J-1}\). Different translates of a block's class set are disjoint when unequal since each is a transitive \(H\)-set by normality. Multiplication preserves disjointness of the classes.
+
+For any point of \(Z\) choose one preimage \(x\) in one block \(V\). Use (6) with \(\tau=t^i\) for \(1\le i<p^{J-1}\). These partner blocks stay disjoint from each other and from the starting block after multiplication. Within a partner block no repetitions arise by \S{}4.1. Thus every row has total off-diagonal contact at least \(p^{J-1}-1\), irrespective of mergers of other blocks. Averaging using the local degree weights (or, equivalently, Haar probability on prolongations) gives
+\[
+\mathbf E_{w\mid v}\sum_{\substack{x,y\in Z\\x\ne y}}i_w(x,y)
+\ \ge\ \delta N(p^{J-1}-1). \tag{7}
+\]
+The pairs used can vary by place. The single global set and its cardinality in (7) do not vary.
+
+\section{The global inequality and the unramified case}
+
+The use of Frobenius congruences in height bounds goes back to Dobrowolski \cite{Do}. The determinant argument below for the multiplicative group belongs to the Vandermonde approach of Cantor and Straus \cite{CS}, who used a confluent determinant. For height gaps via abelian Frobenius congruences see also Amoroso and Dvornicich \cite{AD}. In \S{}6.1 we use the central Frobenius power from \S{}3.2, following \cite[{Lemma 3.2}]{H}.
+
+We first give the global inequality used in both cases. Let \(Z\) be any set of \(N\ge2\) distinct algebraic points of \(B\), of height at most \(H_0\). At our fixed good place \(v\) we have
+\[
+N^{-1}\mathbf E_{w\mid v}\sum_{x\ne y\in Z}i_w(x,y)
+\ \le\ C_v\big(\log(2N)+N H_0\big). \tag{8}
+\]
+Here both orders are counted, and the expectation uses local degree weights over \(v\). All places over \(v\) are evaluated on the same set in a common finite Galois field. Enlarge it if necessary for semistable reduction. For \(E\) this is the global discrepancy bound of Baker and Petsche \cite[{\S{}4.2, Theorem 8, (32)}]{BP}. The retraction term and diagonal correction vanish at good reduction. The global estimate applies to any set of distinct points, without assuming Galois stability. Their good-place discrepancy is the indicated off-diagonal sum times \(\log(p)/N^2\) since \(v(p)=1\), and the other local discrepancies are nonnegative. More precisely, for distinct points \(P_1,P_2\) and \(R=P_1-P_2\), the intersection term on a good integral Weierstrass model is \(\tfrac12\log^+|x(R)|_w=(\log p)i_w(P_1,P_2)\) with \(|p|_w=p^{-1}\) \cite[{\S{}3.2}]{BP}. Outside the kernel of reduction \(x(R)\) is integral and both sides vanish. Inside that kernel the coordinate \(x\) has a double pole at the origin with unit leading coefficient in a formal parameter. Only there do we use the formal-parameter expression. The global bound is at most \(4H_0+O_E(\log(2N)/N)\), and our fixed place has total weight \([K_v:\mathbb Q_p]/[K:\mathbb Q]\). For \(\mathbb G_m\) take the determinant of the rows \((1,x,\ldots,x^{N-1})\). Divide its absolute value locally by the product of \(\max(1,|x|)^{N-1}\). Hadamard bounds this by \(N^{N/2}\) at infinity and integrality by one at finite places. At a place above \(v\), factorization gives log equal to \(-\log(p)\sum_{\{x,y\}} i_w(x,y)\) over unordered pairs. The sum of weighted logs is \(-(N-1)\sum_x h(x)\) by the product formula. This gives (8).
+
+\subsection{Choice of levels without collisions}
+
+Use \(U\), \(\phi\), \(Q_0=p^{2e}\) from \S{}3.2 and set \(M_0=p^e\) for \(B=E\), \(M_0=Q_0\) for \(B=\mathbb G_m\). Put \(l=v_p(M_0)\ge1\). The morphism \([M_0]\) in either case, extended to \(\mathbb P^1\) for the multiplicative group, induces the \(Q_0\)-power Frobenius on the special fibre. We work with a good integral Weierstrass model over \(K_v\) or with the usual projective line. Here \(l\) counts multiplications by \(p\), \(k\) below is an integer index and \(t\) counts levels. In \S{}6.2 the letter \(r\) measures the separation of two levels.
+
+Let \(W_0\) be the orbit over \(U\) constructed in \S{}4.3, and \(W_k=[p^k]W_0\). It has cardinality between \(d\) and \(C_v p^{bn}d\). Any strict drop at a step reduces the size by a factor of at least two since multiplication maps one transitive orbit onto the next with equal fibres. For any positive integer \(t\ge2\) we can therefore choose
+\[
+0\le k\le C'_v(n+1)lt
+\]
+such that the sizes are constant from \(k\) through \(k+lt\). Indeed test consecutive disjoint groups of \(lt\) steps. Write \(W=W_k\), \(d'=|W|\), and form
+\[
+Z_i=[M_0^i]\phi^{-i}W\quad(0\le i<t),\qquad Z=\bigcup_{i=0}^{t-1} Z_i.
+\]
+Lift \(\phi\) to \(G_K\). The choice of lift over \(U\) does not matter, since \(W\) is an orbit under the normal subgroup \(G_U\). Each \(Z_i\) has size \(d'\). Different levels have distinct positive heights since \(M_0>1\). Thus \(N=td'\) and all heights are at most
+\[
+p^{2(a+n+k+lt)}h_B(P). \tag{9}
+\]
+
+\subsection{Frobenius congruence for a whole cycle}
+
+Fix any prolongation \(w\) of \(v\). At \(w\) take a local Frobenius lift \(\eta\) acting on the residue algebraic closure by the \(Q_0\)-power map. On \(U\) it agrees with \(\phi\) by centrality and unramifiedness. We may use \(\eta\) in the expression for every \(Z_i\).
+
+This is an orbit version of Habegger's unramified Frobenius congruence \cite[{Lemma 4.1}]{H}. We apply it to the coefficients of a polynomial even when its roots are ramified.
+
+For \(1\le r<t\) the two sets \(W\) and \([M_0^r]\eta^{-r}W\) have projected monic polynomials congruent modulo \(p\), using one projection as in \S{}5.2 for their union. To prove this, write \(\ell=L_1/L_0\) for the chosen projection with unramified integral coefficients. On \(\eta^{-r}W\) use the projection \(\ell'\) obtained by applying \(\eta^{-r}\) to the coefficients. On \(\mathbb P^1\) choose \(L_0\) avoiding the finitely many reductions in the union and complete it to a unimodular pair \((L_0,L_1)\) over an unramified integer ring. The determinant is a unit and the denominators are units on the normalized rows, so the valuation of each difference of projected coordinates is exactly its projective contact. For each \(y\in\eta^{-r}W\),
+\[
+\ell([M_0^r]y)\equiv \ell'(y)^{Q_0^r}\pmod{p\mathcal O_{\bar k}}.
+\]
+Indeed the two projective morphisms giving \([M_0^r]\) and coordinate \(Q_0^r\)-power agree after base reduction modulo \(p\) on the model. This remains true on points of the possibly nonreduced ring \(\mathcal O_{\bar k}/p\). The denominators are units since the projected image avoids the pole on reduction. On unramified coefficients Frobenius is the power map modulo \(p\).
+
+The polynomial for \(\ell'\) on \(\eta^{-r}W\) has integral \textbf{unramified} coefficients. Inertia at \(w\) fixes the projection and stabilizes that set, since \(U\) is unramified there. Applying \(\eta^r\) to its coefficients gives precisely the monic polynomial for \(\ell\) on \(W\). Modulo \(p\), this is the same as taking the \(Q_0^r\)-power of each coefficient. Since this power is a ring endomorphism in characteristic \(p\), the pointwise congruence gives the polynomial for \(\ell\) on \([M_0^r]\eta^{-r}W\) modulo \(p\). This proves the assertion. We never replaced Frobenius by powering modulo \(p\) on an individually ramified point.
+
+Evaluating at an original projected root gives
+\[
+\sum_{y\in [M_0^r]\eta^{-r}W} i_w(x,y)\ge1\quad(x\in W).
+\]
+Applying \(\eta^{-i}\) preserves depths. For a comparison of levels \(i<j\) set \(r=j-i\). The resulting sets become \(Z_i,Z_j\) after \(li\) common multiplications by \(p\). Each common multiplication by \(p\) increases a positive projective depth \(c\) to at least \(\min(pc,c+1)\). For \(E\) use (3). For \(\mathbb P^1\) choose the coordinate or its inverse in which both entries are integral and expand the difference of \(p\)-th powers. Thus the sum of depths after a step is at least the old sum plus one if that sum was at least one, since \(\sum\min((p-1)c,1)\ge1\). The steps here are collision-free. It follows that every point of level \(i\) has total contact with level \(j>i\) at least \(1+li\ge 1+i\), since \(l=v_p(M_0)\ge1\). Hence
+\[
+N^{-1}\sum_{x\ne y\in Z} i_w(x,y)
+\ \ge\ \frac2t\sum_{0\le i<j<t}(1+i)=\frac{t^2-1}3. \tag{10}
+\]
+
+\section{Height bounds and consequences}
+
+\subsection{Proof of Theorem B}
+
+Under the hypothesis of Theorem B we prove for both groups simultaneously that
+\[
+h_B(P)\ \ge\ \frac{c_v}{D p^{8a}}
+\exp\big(-C_v\sqrt{\log(3D)}\,\log\log(9D)\big),\qquad
+D=[{\mathcal F}(P):{\mathcal F}],\quad a=v_p(D). \tag{11}
+\]
+Constants in this proof are positive, can change from line to line and depend only on the fixed curve, field and place. All orbit sizes are actual numbers of points. Normality of the point field never enters.
+
+Set \(X=\log(3D)\) and
+\[
+J=2+\lceil\log_p(A X)\rceil
+\]
+with \(A\ge1\) sufficiently large depending on the fixed data. Thus \(J=O_v(1+\log X)\) once \(A\) is fixed. Let \(n\) be the minimal level of \S{}4.1.
+
+\textbf{Deep case.} If \(n\ge J+\max(s,J)\), take \(m=n-J\). Use the set \(Z\) of \S{}5.3, with \(B_0=a+bJ\), \(L=3B_0\). By (7) and (8),
+\[
+\delta(p^{J-1}-1)\le C_v\left(\log(2D)+bJ\log p+
+D p^{bJ+2(a+2J+L)}h_B(P)\right).
+\]
+There are at least two distinct points by detection. Here \(\delta\) and the constant of (8) are independent of \(A\). Choose \(A\) so the left exceeds \(C_v(\log(2D)+bJ\log p+1)\) for every \(D\ge1\). This is possible since the left grows at least as \(\delta(pAX-1)\) and the term to dominate is \(O_v(X+\log A)\) for \(X\ge\log 3\). Thus
+\[
+h_B(P)\ge D^{-1} p^{-8a-(7b+4)J}.
+\]
+The coefficient eight comes from two powers for the initial collision removal and six for the local origin. The extension of the translation cocycle costs \(4J\) in the height exponent. All dependence on \(n\) has disappeared. The remaining \(J\)-loss is polynomial in \(\log(3D)\) and is covered by (11).
+
+\textbf{Shallow case.} Otherwise \(n=O_v(1+\log X)\). Apply \S{}6 with \(t=\lceil A'_v\sqrt X\rceil\ge2\). Now \(N=td'\le t C_v p^{bn}D\) and (8)--(10) give
+\[
+(t^2-1)/3 \le C_v\big(\log(2N)+N p^{2(a+n+k+lt)} h_B(P)\big).
+\]
+Here \(l\) is fixed by the Frobenius choice and \(k\le C'_v(n+1)lt\). Choose \(A'_v\) large enough for the left to exceed \(C_v(\log(2N)+1)\) uniformly, since the logarithm is \(O_v(X+\log A'_v)\). It follows that
+\[
+h_B(P)\ge c_v D^{-1}p^{-2a}
+\exp\big(-C_v\sqrt X\,(1+\log X)\big).
+\]
+Since \(1+\log X\ll\log\log(9D)\), this implies (11). The two cases cover \(n=s\) and all block boundaries.
+
+\subsection{Proof of Theorem A}
+
+The CM case was settled in \S{}1.1. In the non-CM case, given \(\epsilon>0\), fix \(R>16/\epsilon\) distinct rational primes with one place each as in Theorem B. This is possible by infinitude and the finitely many exclusions there. For each \(D\), some selected \(p\) satisfies \(p^{v_p(D)}\le D^{1/R}\) by multiplication of these integer factors. Use (11) for this place. Use the minimum positive leading constant and maximum exponential constant over the finite list. Since \(\sqrt X\log\log(9D)=o(\log D)\), the exponential loss is at most a constant times \(D^{\epsilon/2}\) in the denominator, and \(8/R<\epsilon/2\). This proves the theorem. In particular no quantitative lower bound for the density of supersingular primes is needed.
+
+\subsection{Implications, sharpness and restrictions}
+
+The same inequalities hold for degrees over every subfield of \({\mathcal F}\) containing \(K\), in particular \(K(E_{\mathrm{tors}})\) and \(K^{\mathrm{ab}}\). If a field \(F_0\) satisfies \(K\subseteq F_0\subseteq{\mathcal F}\), then \([{\mathcal F}(P):{\mathcal F}]\le[F_0(P):F_0]\) by scalar extension. In fact the left degree divides the right. The subgroup \(H\) fixing the compositum is normal in the group fixing \(F_0\), so all its orbits on the \(F_0\)-conjugates have the same size. This divisibility also bounds the \(p\)-part of the left degree by that of the right degree, as needed for Theorem B. In particular there is a positive height gap on the union of all extensions of \({\mathcal F}\) of any given bounded degree, outside torsion.
+
+\textbf{Isogenies.} The pointwise exponent in Theorem A also holds on any fixed abelian variety \(A/K\) isogenous to a positive power of \(E\) over a finite extension \(K''/K\). Take an isogeny \(\psi:A\to E^g\) there. For an infinite-order \(P\in A(\bar K)\) at least one coordinate \(R\) of \(\psi(P)\) has infinite order. Writing \(D\) for the degree of \(P\) over the compositum of the full torsion field and \(K^{\mathrm{ab}}\), the degree of \(R\) over that compositum is at most \([K'':K]D\) by adjoining \(K''\) first. If \(\mathcal L\) is the given symmetric ample bundle on \(A\) and \(\mathcal N\) the symmetric product polarization on \(E^g\), take \(b\) so large that \(\mathcal L^b\otimes(\psi^*\mathcal N)^{-1}\) is ample. Functoriality, additivity and nonnegativity of the canonical heights give \(\widehat h_E(R)\le\widehat h_{\mathcal N}(\psi(P))\le b\widehat h_{\mathcal L}(P)\). Apply Theorem A to \(R\) and absorb the fixed degree and \(b\) in the constant. This leaves open the stronger reciprocal-dimension exponent for independent tuples.
+
+\textbf{Division fields.} For every finite \(L/{\mathcal F}\) and nontorsion \(P\in E(L)\), every \(Q\) with \([m]Q=P\) satisfies
+\[
+[L(Q):L]\ge [L:{\mathcal F}]^{-1}(c\,m^2/\widehat h_E(P))^{1/(1+\epsilon)}
+\]
+by the theorem and the tower law, with the corresponding multiplicative bound using \(m\) in place of \(m^2\).
+
+\textbf{Scope of the base.} Taking the maximal abelian extension \textbf{after} adjoining full torsion would make both positive lower bounds false. Over a field containing all torsion, division of a rational point is abelian by the homomorphism \(\sigma\mapsto\sigma Q-Q\) into the torsion kernel. To see failure on the abelian extension of \({\mathcal F}\) itself for \(E\), take a nontorsion point over a quadratic extension of \(K\), hence over \({\mathcal F}\), by choosing a \(K\)-rational \(x\) of sufficiently large height in a Weierstrass model. For \(\mathbb G_m\) one can simply divide \(2\).
+
+The unramified comparison needs a power of Frobenius that is scalar on the prime-to-\(p\) torsion and equals a multiplication on the special fibre. An ordinary elliptic curve has unequal Frobenius slopes there. No removal of supersingularity or uniform polylogarithmic loss follows from this argument.
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini.
+
+\begin{thebibliography}{ElR}
+
+\bibitem[AD]{AD} F. Amoroso and R. Dvornicich, A lower bound for the height in abelian extensions, \emph{J. Number Theory} 80 (2000), 260--272.
+
+\bibitem[AZ]{AZ} F. Amoroso and U. Zannier, A relative Dobrowolski lower bound over abelian extensions, \emph{Ann. Scuola Norm. Sup. Pisa} (4) 29 (2000), 711--727.
+
+\bibitem[BP]{BP} M. Baker and C. Petsche, Global discrepancy and small points on elliptic curves, \emph{Int. Math. Res. Not.} 2005, no. 61, 3791--3834.
+
+\bibitem[C]{C} M. Carrizosa, Probl\`eme de Lehmer et vari\'et\'es ab\'eliennes CM, \emph{C. R. Math. Acad. Sci. Paris} 346 (2008), 1219--1224.
+
+\bibitem[CS]{CS} D. G. Cantor and E. G. Straus, On a conjecture of D. H. Lehmer, \emph{Acta Arith.} 42 (1982), 97--100. Correction, \emph{ibid.}, 327.
+
+\bibitem[Do]{Do} E. Dobrowolski, On a question of Lehmer and the number of irreducible factors of a polynomial, \emph{Acta Arith.} 34 (1979), 391--401.
+
+\bibitem[El]{El} N. D. Elkies, The existence of infinitely many supersingular primes for every elliptic curve over \(\mathbb Q\), \emph{Invent. Math.} 89 (1987), 561--567.
+
+\bibitem[ElR]{ElR} N. D. Elkies, Supersingular primes for elliptic curves over real number fields, \emph{Compos. Math.} 72 (1989), 165--172.
+
+\bibitem[Fr]{Fr} L. Frey, Explicit small heights in infinite non-abelian extensions, \emph{Acta Arith.} 199 (2021), 111--133.
+
+\bibitem[H]{H} P. Habegger, Small height and infinite nonabelian extensions, \emph{Duke Math. J.} 162 (2013), 2027--2076.
+
+\bibitem[LF]{LF} J.-P. Serre, \emph{Local Fields}, Graduate Texts in Mathematics 67, Springer, 1979.
+
+\bibitem[Pl]{Pl} A. Plessis, Bogomolov property of some infinite nonabelian extensions of a totally \(v\)-adic field, \emph{Acta Arith.} 213 (2024), 1--23.
+
+\bibitem[R]{R} N. Ratazzi, Th\'eor\`eme de Dobrowolski--Laurent pour les extensions ab\'eliennes sur une courbe elliptique \`a multiplication complexe, \emph{Int. Math. Res. Not.} 2004, no. 58, 3121--3152.
+
+\bibitem[S]{S} J.-P. Serre, Propri\'et\'es galoisiennes des points d'ordre fini des courbes elliptiques, \emph{Invent. Math.} 15 (1972), 259--331.
+
+\bibitem[Sa]{Sa} S. Sahu, Supersingular primes and Bogomolov property, preprint, arXiv:2504.13498, 2025.
+
+\bibitem[Si]{Si} J. H. Silverman, \emph{The Arithmetic of Elliptic Curves}, second edition, Graduate Texts in Mathematics 106, Springer, 2009.
+
+\bibitem[ST]{ST} J.-P. Serre and J. Tate, Good reduction of abelian varieties, \emph{Ann. of Math.} 88 (1968), 492--517.
+
+\bibitem[Y]{Y} Jit Wu Yap (contributor), \emph{Elliptic Lehmer Bounds over Global Fields}, Hexagon 2611.00887v1, unpublished manuscript, 23 November 2026, Theorem 1(2) and \S{}\S{}5--6. Historical inspiration.
+
+\end{thebibliography}
+
+\end{document}
