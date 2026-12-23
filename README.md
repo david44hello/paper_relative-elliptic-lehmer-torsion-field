@@ -1,27 +1,26 @@
 # David's Relative Lehmer Conjecture Holds up to Epsilon for Elliptic Curves over the Rationals
 
-**Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Release:** `v1` (December 17, 2026)
-
-This repository contains the frozen manuscript (`v1`), public LaTeX source, and Lean 4 formalization companion (`lean/` and `comparator/`) for *David's Relative Lehmer Conjecture Holds up to Epsilon for Elliptic Curves over the Rationals*.
+**Author:** Dave Goel (ORCID: [0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
+**Version:** v2  
+**Permanent record:** https://mathpreprints.org/HIRUK.BSWSE  
+**Preprint (Zenodo, v2):** https://doi.org/10.5281/zenodo.25568651  
+**Zenodo (all versions):** https://doi.org/10.5281/zenodo.25322422  
+**Hexagon:** https://hexagonmath.org/2612.04115  
 
 ## Summary
 
-For any elliptic curve `E` over a number field `K` with infinitely many primes of good supersingular reduction — in particular every elliptic curve over `ℚ` and every curve whose `j`-invariant has a real conjugate — let `F = K(E_tors)` and `D = [F(P) : F]` for a point `P` of infinite order. For every `ε > 0`, we prove that the Néron–Tate height of `P` is at least `c(E, K, ε) D^(-1 - ε)`, establishing David's relative Lehmer conjecture up to epsilon in the non-CM case while retaining the entire infinitely ramified `p`-power torsion tower at every auxiliary prime `p`.
+Let E be an elliptic curve over a number field K with infinitely many primes of good supersingular reduction. Put F = K(E_tors) and D = [F(P) : F] for a point P of infinite order. For every epsilon > 0 we prove that the Néron–Tate height of P is at least c(E,K,epsilon) D^(-1-epsilon). This holds in particular for every elliptic curve over the rationals and whenever the j-invariant has a real conjugate. Division points show that no exponent below one can work. The endpoint c/D remains open. This establishes David's relative Lehmer conjecture up to epsilon in these cases. The new case is that of curves without complex multiplication. The estimate extends Habegger's height gap at D = 1 to arbitrary algebraic points, with no normality assumption. It retains the entire infinitely ramified p-power torsion tower at every auxiliary prime p, which a bound over the prime-to-p torsion field cannot do. We descend the orbit of P modulo translations by torsion. A translation cocycle on a deep congruence subgroup extends across a block of levels after a controlled multiplication. A small orbit under wild inertia then provides a local origin for comparing whole conjugate sets. An upper ramification estimate for the coefficients of these sets gives enough pairwise contact to overcome the archimedean discrepancy. Choosing among finitely many supersingular primes absorbs the cost of the p-part of D.
 
 ## Repository Contents
 
-| Path | Description |
-| --- | --- |
-| `paper/relative_elliptic_lehmer_torsion_field_v1.pdf` | Frozen `v1` manuscript PDF (15 pages) |
-| `paper/relative_elliptic_lehmer_torsion_field.tex` | Public LaTeX source for `v1` |
-| `lean/` | Pure-Mathlib Lean 4 (`v4.35.0`) formalization (`RelEllLehmer`, `11` unconditional `PROVED` + `10` conditional `PROVED GIVEN` = `21` mapped declarations across `15` `.lean` files, `0` custom axioms) |
-| `comparator/` | Sandboxed `lake comparator` challenge file (`Challenge.lean`), configuration (`comparator.json`), and verification guide (`nanoda 0.4.32`) |
-| `SHA256SUMS` | SHA-256 checksums for the manuscript, source, repository metadata, and frozen statement digest |
+- `paper/relative_elliptic_lehmer_torsion_field_v2.pdf` — Frozen `v2` manuscript PDF (15 pages).
+- `paper/relative_elliptic_lehmer_torsion_field_v2.tex` — Public LaTeX source for `v2`.
+- `lean/`, `comparator/` — Pure-Mathlib Lean 4 companion and `lake comparator` challenge harness (pinned at tag [`v1`](https://github.com/david44hello/paper_relative-elliptic-lehmer-torsion-field/tree/v1/lean), Apache License 2.0).
+- Earlier release: tag [`v1`](https://github.com/david44hello/paper_relative-elliptic-lehmer-torsion-field/tree/v1).
 
-## Lean 4 Verification Scope
+## Lean 4 Verification
 
-- **Scope (`11` unconditional `PROVED` + `10` conditional `PROVED GIVEN` = `21` mapped declarations, `0` custom axioms; local estimates of Sections 2–6, inequality (8) for `E`, and Theorems A–B kept in paper):** Key steps of the proofs are verified in Lean 4 (`v4.35.0`, Mathlib `v4.35.0`) and checked with `lake comparator` using `nanoda 0.4.32`, including the deduction of bound (11) in Theorem B from (7)–(10) and Sections 5.3/6.1 bounds, the non-CM bound in Theorem A from (11) at finitely many primes, Lemma 4.1 from Section 3.1 coordinates, inequality (8) for the multiplicative group, the traceless-matrix span in Section 3.1, and elementary steps of Sections 1–7. See [`lean/README.md`](lean/README.md), [`lean/CLAIM_MAP.tsv`](lean/CLAIM_MAP.tsv), [`lean/WHAT_TO_READ.md`](lean/WHAT_TO_READ.md), and [`comparator/README.md`](comparator/README.md) for verification instructions and theorem-by-theorem mappings.
+Lean 4 source: https://github.com/david44hello/paper_relative-elliptic-lehmer-torsion-field/tree/v1/lean (checked with `lake comparator` using `nanoda` 0.4.32). 11 of 21 checked statements are proved unconditionally (the integral lower bound of display 1, traceless matrix span in Section 3.1, abstract cocycle normalization in Section 4.2, ultrametric binomial and depth-iteration bounds for display 3, finite p-group small-orbit existence in Section 5.1, the multiplicative global inequality of display 8 over a number field, constant-size runs in Section 6.1, level contact growth in Section 6.2, the sum identity of display 10, and normal-subgroup orbit divisibility in Section 7.3), and 10 (the non-CM deductions of Theorem A and Theorem B in Sections 7.1 and 7.2, sharpness in Section 1.1, cocycle extension in Lemma 4.1, capped contact in display 6, row averaging in display 7, average contact in display 10, and the isogeny and division-field implications of Section 7.3) are proved from unformalized local estimates and numerical inputs established in Sections 3.1 and 5–7 of this paper including displays 5 and 7–11, the coordinate description of Section 3.1, division-point heights and degrees, and the Baker–Petsche discrepancy bound cited from Baker and Petsche, 2005 Theorem 8, passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). Theorems A and B, Lemmas 2.1, 2.2, and 3.1, Néron–Tate heights, formal groups, upper-numbered ramification, Galois images, local class field theory, and the elliptic discrepancy bound are not formalized as stated.
 
 ## How to Verify
 

@@ -27,13 +27,15 @@
 \subjclass[2020]{Primary 11G50, 11G05; Secondary 11R06, 11S15}
 \keywords{Lehmer problem, relative Lehmer conjecture, N\'eron--Tate height, Weil height, Bogomolov property, elliptic curves, torsion field, supersingular reduction, upper ramification}
 
+\usepackage{xurl}
+\dimen\footins=9.2in
 \begin{document}
 
 \maketitle
 
 \begin{center}
 \vspace{-1.2\baselineskip}
-\footnotesize First version: December 17, 2026. This version: December 17, 2026.
+\footnotesize \href{https://doi.org/10.5281/zenodo.25322423}{December 17, 2026}\textsuperscript{\normalfont 1} \textperiodcentered{} \href{https://mathpreprints.org/HIRUK.BSWSE}{mathpreprints.org/HIRUK.BSWSE}
 \end{center}
 \vspace{0.5\baselineskip}
 
@@ -42,9 +44,17 @@ Let \(E\) be an elliptic curve over a number field \(K\) with infinitely many pr
 
 This establishes David's relative Lehmer conjecture up to \(\epsilon\) in these cases. The new case is that of curves without complex multiplication. The estimate extends Habegger's height gap at \(D=1\) to arbitrary algebraic points, with no normality assumption. It retains the entire infinitely ramified \(p\)-power torsion tower at every auxiliary prime \(p\), which a bound over the prime-to-\(p\) torsion field cannot do.
 
-We descend the orbit of \(P\) modulo translations by torsion. A translation cocycle on a deep congruence subgroup extends across a block of levels after a controlled multiplication. A small orbit under wild inertia then provides a local origin for comparing whole conjugate sets. An upper ramification estimate for the coefficients of these sets gives enough pairwise contact to overcome the archimedean discrepancy. Choosing among finitely many supersingular primes absorbs the cost of the \(p\)-part of \(D\). Key steps of the proofs are verified in Lean.\footnotemark
+We descend the orbit of \(P\) modulo translations by torsion. A translation cocycle on a deep congruence subgroup extends across a block of levels after a controlled multiplication. A small orbit under wild inertia then provides a local origin for comparing whole conjugate sets. An upper ramification estimate for the coefficients of these sets gives enough pairwise contact to overcome the archimedean discrepancy. Choosing among finitely many supersingular primes absorbs the cost of the \(p\)-part of \(D\).\footnotemark[2]
 \end{abstract}
-\footnotetext{We verify in Lean 4, checked with lake comparator using nanoda 0.4.32, the deduction of the bound (11) in Theorem B from the inequalities (7)--(10) and the size and level bounds of Sections 5.3 and 6.1, and of the non-CM bound in Theorem A from (11) at finitely many primes, Lemma 4.1 from the coordinate description in Section 3.1, the inequality (8) for the multiplicative group, the span of traceless matrices in Section 3.1, and further elementary steps of Sections 1--7. The local estimates of Sections 2--6, the inequality (8) for $E$, and Theorems A and B themselves are not formalized. Lean source: \url{https://github.com/david44hello/paper_relative-elliptic-lehmer-torsion-field/tree/v1/lean}}
+{\renewcommand{\footnotesize}{\fontsize{6.1}{7.0}\selectfont}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://github.com/david44hello/paper_relative-elliptic-lehmer-torsion-field/tree/main/timestamps}{timestamp proofs} on GitHub):
+\leftmargini=2\labelsep\begin{itemize}\raggedright
+\item \textbf{2026-12-17, 21:47 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25322423}{doi:10.5281/zenodo.25322423} (latest \href{https://doi.org/10.5281/zenodo.25322422}{25322422}) $\cdot$ \href{https://github.com/david44hello/paper_relative-elliptic-lehmer-torsion-field/tree/v1}{GitHub v1} $\cdot$ \href{https://hexagonmath.org/2612.04115}{Hexagon 2612.04115}
+\item \textbf{2026-12-23, 14:35 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25568651}{doi:10.5281/zenodo.25568651} $\cdot$ \href{https://github.com/david44hello/paper_relative-elliptic-lehmer-torsion-field/tree/v2}{GitHub v2}
+\end{itemize}}
+\footnotetext[2]{\raggedright Lean~4 source: \url{https://github.com/david44hello/paper_relative-elliptic-lehmer-torsion-field/tree/v1/lean} (checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32). 11 of 21 checked statements are proved unconditionally (the integral lower bound of display~1, traceless matrix span in~Section~3.1, abstract cocycle normalization in~Section~4.2, ultrametric binomial and depth-iteration bounds for display~3, finite p-group small-orbit existence in~Section~5.1, the multiplicative global inequality of display~8 over a number field, constant-size runs in~Section~6.1, level contact growth in~Section~6.2, the sum identity of display~10, and normal-subgroup orbit divisibility in~Section~7.3), and 10 (the non-CM deductions of~Theorem~A and~Theorem~B in~Sections~7.1 and~7.2, sharpness in~Section~1.1, cocycle extension in~Lemma~4.1, capped contact in display~6, row averaging in display~7, average contact in display~10, and the isogeny and division-field implications of~Section~7.3) are proved from unformalized local estimates and numerical inputs established in~Sections~3.1 and~5--7 of this paper including displays~5 and~7--11, the coordinate description of~Section~3.1, division-point heights and degrees, and the Baker--Petsche discrepancy bound cited from~\cite{BP} Theorem~8, passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). Theorems~A and~B, Lemmas~2.1, 2.2, and~3.1, N\'eron--Tate heights, formal groups, upper-numbered ramification, Galois images, local class field theory, and the elliptic discrepancy bound are not formalized as stated.}
+}
+\setcounter{footnote}{2}
 
 \newpage
 \setcounter{tocdepth}{1}
@@ -448,7 +458,7 @@ by the theorem and the tower law, with the corresponding multiplicative bound us
 The unramified comparison needs a power of Frobenius that is scalar on the prime-to-\(p\) torsion and equals a multiplication on the special fibre. An ordinary elliptic curve has unequal Frobenius slopes there. No removal of supersingularity or uniform polylogarithmic loss follows from this argument.
 
 \section*{Acknowledgments}
-This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini.
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
 
 \begin{thebibliography}{ElR}
 
